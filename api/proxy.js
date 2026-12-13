@@ -44,35 +44,29 @@ export default async function handler(req, res) {
     switch (action) {
       case 'getNumbers':
       case 'getAllNumbers': {
-        // GET /numbers — all assigned numbers
         path = '/numbers';
         params.set('per_page', String(Math.min(100, parseInt(perPage, 10) || 100)));
         params.set('page', String(page));
-        // range_name filter if country/range text provided
         const rangeFilter = country || service;
         if (rangeFilter) params.set('range_name', rangeFilter);
         break;
       }
       case 'getServices': {
-        // derive unique "services" from message sources later; for list we expose ranges as groups
         path = '/numbers';
         params.set('per_page', '100');
         params.set('page', '1');
         break;
       }
       case 'getCountries': {
-        // unique range_name from numbers = "countries/ranges"
         path = '/numbers';
         params.set('per_page', '100');
         params.set('page', '1');
         break;
       }
       case 'getOtps': {
-        // GET /messages?number=...
         path = '/messages';
         params.set('per_page', String(Math.min(200, parseInt(perPage, 10) || 50)));
         if (number) params.set('number', number);
-        // default today UTC; also pull yesterday so midnight gap is covered
         const today = utcDate(0);
         const yday = utcDate(-1);
         params.set('start_date', yday);
@@ -119,17 +113,23 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: false, error: msg, data: [] });
     }
 
-    // Normalize for frontend
+    const rawList = Array.isArray(json.data)
+      ? json.data
+      : Array.isArray(json.data?.data)
+        ? json.data.data
+        : Array.isArray(json.numbers)
+          ? json.numbers
+          : [];
+
     let data = [];
 
     if (action === 'getNumbers' || action === 'getAllNumbers') {
-      let rows = Array.isArray(json.data) ? json.data : [];
-      // optional client-side filter by range/country text
+      let rows = rawList;
       const filter = (country || service || '').toLowerCase();
       if (filter) {
         rows = rows.filter((r) =>
           (r.range_name || '').toLowerCase().includes(filter) ||
-          (r.number || '').includes(filter)
+          String(r.number || '').includes(filter)
         );
       }
       data = rows.map((r) => ({
@@ -141,9 +141,7 @@ export default async function handler(req, res) {
         assigned_at: r.assigned_at
       }));
     } else if (action === 'getServices') {
-      // unique sources aren't on numbers endpoint — expose range groups as selectable "services"
-      // plus common app names for UI filter on messages
-      const rows = Array.isArray(json.data) ? json.data : [];
+      const rows = rawList;
       const ranges = [...new Set(rows.map((r) => (r.range_name || '').split(/\s+\d+$/)[0].trim() || r.range_name).filter(Boolean))];
       const apps = ['All', 'WhatsApp', 'Telegram', 'Google', 'Facebook', 'Instagram', 'Twitter', 'TikTok', 'Microsoft', 'Apple', 'Amazon', 'Discord', 'Uber', 'PayPal', 'LinkedIn', 'Snapchat'];
       data = [
@@ -151,8 +149,7 @@ export default async function handler(req, res) {
         ...ranges.map((n) => ({ id: n, name: n }))
       ];
     } else if (action === 'getCountries') {
-      // unique range_name values as "countries"
-      const rows = Array.isArray(json.data) ? json.data : [];
+      const rows = rawList;
       const map = new Map();
       rows.forEach((r) => {
         const name = r.range_name || 'Unknown';
@@ -161,8 +158,7 @@ export default async function handler(req, res) {
       });
       data = [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
     } else if (action === 'getOtps' || action === 'getLiveOtps') {
-      let rows = Array.isArray(json.data) ? json.data : [];
-      // optional filter by service/source name
+      let rows = rawList;
       if (service && service.toLowerCase() !== 'all') {
         const s = service.toLowerCase();
         rows = rows.filter((m) => (m.source || '').toLowerCase().includes(s));
@@ -195,7 +191,7 @@ export default async function handler(req, res) {
       pagination: json.pagination || null
     });
   } catch (err) {
-    console.error('proxy error');
+    console.error('proxy error:', err);
     return res.status(500).json({ success: false, error: 'Proxy error', data: [] });
   }
 }
