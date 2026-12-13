@@ -33,15 +33,27 @@ function createToastContainer() {
 }
 
 function copyText(text) {
-  navigator.clipboard.writeText(text).then(() => toast('Copied!')).catch(() => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast('Copied!')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
     document.execCommand('copy');
-    ta.remove();
     toast('Copied!');
-  });
+  } catch {
+    toast('Copy failed', 'error');
+  }
+  ta.remove();
 }
 
 async function getClientIp() {
@@ -51,6 +63,7 @@ async function getClientIp() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: 'ip_check' })
     });
+    if (!r.ok) return 'unknown';
     const d = await r.json();
     return d.ip || 'unknown';
   } catch {
@@ -64,27 +77,36 @@ function isUnlocked() {
 
 function unlockTool() {
   localStorage.setItem(STORAGE_UNLOCK, '1');
-  location.reload();
+  const gate = $('#gate-screen');
+  const appRoot = $('#app-root');
+  if (gate) gate.style.display = 'none';
+  if (appRoot) appRoot.style.display = 'block';
+  const page = document.body.dataset.page;
+  if (page === 'home' || page === 'dashboard') {
+    initDashboard();
+  }
 }
 
 function initGate() {
   const gate = $('#gate-screen');
   const appRoot = $('#app-root');
-  if (!gate) return;
+  if (!gate) return true;
 
   if (isUnlocked()) {
     gate.style.display = 'none';
     if (appRoot) appRoot.style.display = 'block';
-    return;
+    return true;
   }
 
   gate.style.display = 'flex';
   if (appRoot) appRoot.style.display = 'none';
 
   const verifyBtn = $('#verify-unlock-btn');
-  if (verifyBtn) {
+  if (verifyBtn && !verifyBtn.dataset.bound) {
+    verifyBtn.dataset.bound = '1';
     verifyBtn.addEventListener('click', () => unlockTool());
   }
+  return false;
 }
 
 async function apiCall(action, params = {}) {
@@ -93,16 +115,17 @@ async function apiCall(action, params = {}) {
     const url = `${API_BASE}?${qs.toString()}`;
     const res = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' } });
     const json = await res.json();
-    if (!json.success) {
-      return { success: false, data: [], error: json.error || 'API error' };
+    if (!res.ok || !json.success) {
+      return { success: false, data: [], error: json.error || `HTTP ${res.status}` };
     }
     return { success: true, data: json.data || [], pagination: json.pagination };
   } catch (err) {
-    return { success: false, data: [], error: err.message };
+    return { success: false, data: [], error: err.message || 'Network error' };
   }
 }
 
 let currentUser = null;
+const recordedOtpKeys = new Set();
 
 function initAuth() {
   onAuthStateChanged(auth, async (user) => {
@@ -121,24 +144,25 @@ function initAuth() {
 }
 
 async function ensureUserProfile(user) {
-  const userRef = ref(db, `users/${user.uid}`);
-  const snap = await get(userRef);
-  if (!snap.exists()) {
+  try {
+    const userRef = ref(db, `users/${user.uid}`);
+    const snap = await get(userRef);
     const ip = await getClientIp();
-    await set(userRef, {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName || user.email.split('@')[0],
-      createdAt: Date.now(),
-      lastLogin: Date.now(),
-      ip,
-      numbersUsed: 0,
-      otpCount: 0
-    });
-  } else {
-    const ip = await getClientIp();
-    await update(userRef, { lastLogin: Date.now(), ip });
-  }
+    if (!snap.exists()) {
+      await set(userRef, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || (user.email ? user.email.split('@')[0] : 'User'),
+        createdAt: Date.now(),
+        lastLogin: Date.now(),
+        ip,
+        numbersUsed: 0,
+        otpCount: 0
+      });
+    } else {
+      await update(userRef, { lastLogin: Date.now(), ip });
+    }
+  } catch (e) { /* ignore */ }
 }
 
 async function logVisitor(user) {
@@ -189,31 +213,39 @@ async function handleLogout() {
 
 async function recordNumberUse(user, number, service, country) {
   if (!user) return;
-  const histRef = push(ref(db, `users/${user.uid}/history`));
-  await set(histRef, { number, service, country, ts: Date.now() });
-  const userRef = ref(db, `users/${user.uid}`);
-  const snap = await get(userRef);
-  const prev = snap.exists() ? (snap.val().numbersUsed || 0) : 0;
-  await update(userRef, { numbersUsed: prev + 1 });
-  const logRef = push(ref(db, 'numberLogs'));
-  await set(logRef, {
-    uid: user.uid,
-    email: user.email,
-    number,
-    service,
-    country,
-    ts: Date.now()
-  });
+  try {
+    const histRef = push(ref(db, `users/${user.uid}/history`));
+    await set(histRef, { number, service, country, ts: Date.now() });
+    const userRef = ref(db, `users/${user.uid}`);
+    const snap = await get(userRef);
+    const prev = snap.exists() ? (snap.val().numbersUsed || 0) : 0;
+    await update(userRef, { numbersUsed: prev + 1 });
+    const logRef = push(ref(db, 'numberLogs'));
+    await set(logRef, {
+      uid: user.uid,
+      email: user.email,
+      number,
+      service,
+      country,
+      ts: Date.now()
+    });
+  } catch (e) { /* ignore */ }
 }
 
 async function recordOtpView(user, number, otp, service) {
   if (!user || !otp) return;
-  const otpRef = push(ref(db, `users/${user.uid}/otps`));
-  await set(otpRef, { number, otp, service: service || '', ts: Date.now() });
-  const userRef = ref(db, `users/${user.uid}`);
-  const snap = await get(userRef);
-  const prev = snap.exists() ? (snap.val().otpCount || 0) : 0;
-  await update(userRef, { otpCount: prev + 1 });
+  const dedupeKey = `${user.uid}_${number}_${otp}_${service || ''}`;
+  if (recordedOtpKeys.has(dedupeKey)) return;
+  recordedOtpKeys.add(dedupeKey);
+
+  try {
+    const otpRef = push(ref(db, `users/${user.uid}/otps`));
+    await set(otpRef, { number, otp, service: service || '', ts: Date.now() });
+    const userRef = ref(db, `users/${user.uid}`);
+    const snap = await get(userRef);
+    const prev = snap.exists() ? (snap.val().otpCount || 0) : 0;
+    await update(userRef, { otpCount: prev + 1 });
+  } catch (e) { /* ignore */ }
 }
 
 // ---------- Dashboard ----------
@@ -221,6 +253,7 @@ let selectedNumber = null;
 let otpPollTimer = null;
 let livePollTimer = null;
 let allNumbersCache = [];
+let dashboardInitialized = false;
 
 async function loadServices() {
   const sel = $('#service-select');
@@ -228,7 +261,7 @@ async function loadServices() {
   sel.innerHTML = '<option value="">Loading...</option>';
   const res = await apiCall('getServices');
   sel.innerHTML = '<option value="all">All Services</option>';
-  if (res.success && Array.isArray(res.data)) {
+  if (res.success && Array.isArray(res.data) && res.data.length) {
     res.data.forEach((s) => {
       const name = s.name || s.id || s;
       const id = s.id || name;
@@ -272,7 +305,6 @@ async function loadNumbers(service, country) {
   if (!list) return;
   list.innerHTML = '<div class="spinner"></div>';
 
-  // Fetch numbers; filter by range_name (country) on server when possible
   const params = { per_page: '100' };
   if (country) params.country = country;
 
@@ -292,7 +324,6 @@ async function loadNumbers(service, country) {
   allNumbersCache = res.data;
   let rows = res.data;
 
-  // client filter if needed
   if (country) {
     const f = country.toLowerCase();
     rows = rows.filter((n) => (n.range_name || '').toLowerCase().includes(f));
@@ -315,8 +346,8 @@ async function loadNumbers(service, country) {
     el.className = 'number-item';
     el.innerHTML = `
       <div>
-        <div class="num">${num}</div>
-        <div class="meta">${range}</div>
+        <div class="num">${escapeHtml(String(num))}</div>
+        <div class="meta">${escapeHtml(String(range))}</div>
       </div>
       <button class="copy-btn" type="button">Copy</button>
     `;
@@ -455,19 +486,19 @@ function stopLiveOtpFeed() {
 }
 
 function initDashboard() {
+  if (dashboardInitialized) return;
   const serviceSel = $('#service-select');
   const countrySel = $('#country-select');
   if (!serviceSel || !countrySel) return;
 
+  dashboardInitialized = true;
   loadServices();
   loadCountries();
-  // load all numbers initially
   loadNumbers('all', '');
 
   serviceSel.addEventListener('change', () => {
     const s = serviceSel.value;
     const c = countrySel.value;
-    // service filters OTP source; numbers still by range
     if (selectedNumber) startOtpPoll(selectedNumber, s);
     loadNumbers(s, c);
   });
@@ -493,16 +524,18 @@ async function loadProfile(user) {
   const histBody = $('#history-body');
   const otpBody = $('#otp-history-body');
 
-  if (nameEl) nameEl.textContent = user.displayName || user.email.split('@')[0];
-  if (emailEl) emailEl.textContent = user.email;
+  if (nameEl) nameEl.textContent = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+  if (emailEl) emailEl.textContent = user.email || '';
 
-  const userRef = ref(db, `users/${user.uid}`);
-  const snap = await get(userRef);
-  if (snap.exists()) {
-    const d = snap.val();
-    if (statsNums) statsNums.textContent = d.numbersUsed || 0;
-    if (statsOtps) statsOtps.textContent = d.otpCount || 0;
-  }
+  try {
+    const userRef = ref(db, `users/${user.uid}`);
+    const snap = await get(userRef);
+    if (snap.exists()) {
+      const d = snap.val();
+      if (statsNums) statsNums.textContent = d.numbersUsed || 0;
+      if (statsOtps) statsOtps.textContent = d.otpCount || 0;
+    }
+  } catch (e) { /* ignore */ }
 
   const histRef = ref(db, `users/${user.uid}/history`);
   onValue(histRef, (s) => {
@@ -620,13 +653,13 @@ function initNav() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initGate();
+  const unlocked = initGate();
   initNav();
   initAuth();
 
   const page = document.body.dataset.page;
   if (page === 'home' || page === 'dashboard') {
-    if (isUnlocked()) initDashboard();
+    if (unlocked) initDashboard();
   }
   if (page === 'auth') initAuthPage();
   if (page === 'profile') {
