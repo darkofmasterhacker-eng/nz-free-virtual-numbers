@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.uid == $uid",
+        "history": {
+          ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid == $uid"
+        },
+        "otps": {
+          ".read": "auth != null && (auth.uid == $uid || root.child('admins').child(auth.uid).val() === true)",
+          ".write": "auth != null && auth.uid == $uid"
+        }
+      }
+    },
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": false
+      }
+    },
+
+    "adminsByEmail": {
+      "$emailKey": {
+        ".read": "auth != null",
+        ".write": false
+      }
+    },
+
+    "visitors": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": true,
+      "$id": {
+        ".validate": "newData.hasChildren(['ip', 'ts']) && newData.child('ts').isNumber()"
+      }
+    },
+
+    "numberLogs": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null",
+      "$id": {
+        ".validate": "newData.hasChildren(['uid', 'number', 'ts'])"
+      }
+    }
+  }
+}
