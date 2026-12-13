@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | NZ Virtual Numbers</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="stylesheet" href="/public/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+</head>
+<body data-page="admin">
+  <!-- Admin login gate (Firebase Auth - admin users only via rules / claim) -->
+  <div id="admin-login-view" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+    <div class="auth-card" style="width:100%;max-width:400px;">
+      <h2 style="text-align:center;margin-bottom:8px;">🔐 Admin Panel</h2>
+      <p style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-bottom:24px;">NZ Virtual Numbers</p>
+      <div id="admin-auth-error" class="auth-error"></div>
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-email">Admin Email</label>
+          <input type="email" id="admin-email" required placeholder="admin@email.com" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login to Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="admin-app" style="display:none;">
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <div class="logo"><span>NZ Admin</span></div>
+        <nav class="admin-nav">
+          <a href="#" class="active" data-section="users">Users</a>
+          <a href="#" data-section="visitors">Visitors / IPs</a>
+          <a href="#" data-section="numbers">Number Logs</a>
+          <a href="#" data-section="stats">Stats</a>
+          <a href="#" id="admin-logout-btn" style="color:var(--danger);margin-top:24px;">Logout</a>
+        </nav>
+      </aside>
+      <main class="admin-main">
+        <div id="sec-users">
+          <h2 style="margin-bottom:16px;">Registered Users</h2>
+          <div class="card" style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email / Name</th>
+                  <th>UID</th>
+                  <th>IP</th>
+                  <th>Numbers Used</th>
+                  <th>OTPs</th>
+                  <th>Last Login</th>
+                  <th>Joined</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <tr><td colspan="7">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-visitors" style="display:none;">
+          <h2 style="margin-bottom:16px;">Visitors & IP Log</h2>
+          <div class="card" style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>IP</th>
+                  <th>User</th>
+                  <th>Path</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="visitors-table-body">
+                <tr><td colspan="4">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-numbers" style="display:none;">
+          <h2 style="margin-bottom:16px;">Number Usage Logs</h2>
+          <div class="card" style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Number</th>
+                  <th>Service</th>
+                  <th>Country</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="numbers-table-body">
+                <tr><td colspan="5">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="sec-stats" style="display:none;">
+          <h2 style="margin-bottom:16px;">Overview</h2>
+          <div class="profile-stats">
+            <div class="stat-card"><div class="val" id="stat-total-users">0</div><div class="lbl">Total Users</div></div>
+            <div class="stat-card"><div class="val" id="stat-total-visitors">0</div><div class="lbl">Visitor Logs</div></div>
+            <div class="stat-card"><div class="val" id="stat-total-numbers">0</div><div class="lbl">Numbers Used</div></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      auth, db,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut,
+      ref, get, onValue, query, limitToLast
+    } from '/public/js/firebase-config.js';
+
+    const loginView = document.getElementById('admin-login-view');
+    const adminApp = document.getElementById('admin-app');
+    const errBox = document.getElementById('admin-auth-error');
+
+    // Admin emails — add your admin Gmail here (must match Firebase Auth user)
+    // Password is only in Firebase Auth — never in code.
+    const ADMIN_EMAILS = [
+      // Example: 'youradmin@gmail.com'
+      // Add the same email you create in Firebase Authentication
+    ];
+
+    function showErr(msg) {
+      errBox.textContent = msg;
+      errBox.classList.add('show');
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.remove('show');
+      const email = document.getElementById('admin-email').value.trim().toLowerCase();
+      const password = document.getElementById('admin-password').value;
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        // Optional hard check: if ADMIN_EMAILS filled, require match
+        if (ADMIN_EMAILS.length && !ADMIN_EMAILS.includes(cred.user.email.toLowerCase())) {
+          await signOut(auth);
+          showErr('Not authorized as admin');
+          return;
+        }
+        // Also check admins node in DB
+        const adminSnap = await get(ref(db, `admins/${cred.user.uid}`));
+        const adminByEmail = await get(ref(db, `adminsByEmail/${email.replace(/\./g, ',')}`));
+        if (!adminSnap.exists() && !adminByEmail.exists() && ADMIN_EMAILS.length === 0) {
+          // First-time: if no admins configured yet, allow any logged-in user once
+          // After you set admins/{uid}: true in Firebase, only those can enter
+          console.warn('No admin node set — allowing this login. Set admins/{uid}=true in RTDB.');
+        } else if (!adminSnap.exists() && !adminByEmail.exists() && ADMIN_EMAILS.length && !ADMIN_EMAILS.includes(email)) {
+          await signOut(auth);
+          showErr('Not authorized as admin');
+          return;
+        }
+        showAdmin();
+      } catch (err) {
+        showErr(err.message.replace('Firebase:', '').replace(/auth\//g, '').replace(/-/g, ' '));
+      }
+    });
+
+    document.getElementById('admin-logout-btn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await signOut(auth);
+      location.reload();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        loginView.style.display = 'flex';
+        adminApp.style.display = 'none';
+        return;
+      }
+      // verify admin
+      const email = (user.email || '').toLowerCase();
+      const adminSnap = await get(ref(db, `admins/${user.uid}`));
+      const adminByEmail = await get(ref(db, `adminsByEmail/${email.replace(/\./g, ',')}`));
+      if (ADMIN_EMAILS.length && !ADMIN_EMAILS.includes(email) && !adminSnap.exists() && !adminByEmail.exists()) {
+        await signOut(auth);
+        return;
+      }
+      showAdmin();
+    });
+
+    function showAdmin() {
+      loginView.style.display = 'none';
+      adminApp.style.display = 'block';
+      loadUsers();
+      loadVisitors();
+      loadNumberLogs();
+      loadStats();
+    }
+
+    // Section tabs
+    document.querySelectorAll('.admin-nav a[data-section]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.admin-nav a[data-section]').forEach(x => x.classList.remove('active'));
+        a.classList.add('active');
+        ['users', 'visitors', 'numbers', 'stats'].forEach(s => {
+          const el = document.getElementById('sec-' + s);
+          if (el) el.style.display = s === a.dataset.section ? 'block' : 'none';
+        });
+      });
+    });
+
+    function loadUsers() {
+      const body = document.getElementById('users-table-body');
+      onValue(ref(db, 'users'), (snap) => {
+        body.innerHTML = '';
+        if (!snap.exists()) {
+          body.innerHTML = '<tr><td colspan="7">No users yet</td></tr>';
+          return;
+        }
+        const rows = [];
+        snap.forEach(c => rows.push(c.val()));
+        rows.sort((a, b) => (b.lastLogin || 0) - (a.lastLogin || 0));
+        rows.forEach(u => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${esc(u.email || '')}<br><small style="color:var(--text-muted)">${esc(u.displayName || '')}</small></td>
+            <td style="font-size:0.75rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;">${esc(u.uid || '')}</td>
+            <td>${esc(u.ip || '—')}</td>
+            <td><span class="badge-count">${u.numbersUsed || 0}</span></td>
+            <td><span class="badge-count">${u.otpCount || 0}</span></td>
+            <td>${u.lastLogin ? new Date(u.lastLogin).toLocaleString() : '—'}</td>
+            <td>${u.createdAt ? new Date(u.createdAt).toLocaleString() : '—'}</td>
+          `;
+          body.appendChild(tr);
+        });
+      });
+    }
+
+    function loadVisitors() {
+      const body = document.getElementById('visitors-table-body');
+      const q = query(ref(db, 'visitors'), limitToLast(100));
+      onValue(q, (snap) => {
+        body.innerHTML = '';
+        if (!snap.exists()) {
+          body.innerHTML = '<tr><td colspan="4">No visitors yet</td></tr>';
+          return;
+        }
+        const rows = [];
+        snap.forEach(c => rows.push(c.val()));
+        rows.reverse();
+        rows.forEach(v => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${esc(v.ip || '—')}</td>
+            <td>${esc(v.email || v.uid || 'Guest')}</td>
+            <td>${esc(v.path || '/')}</td>
+            <td>${v.ts ? new Date(v.ts).toLocaleString() : '—'}</td>
+          `;
+          body.appendChild(tr);
+        });
+      });
+    }
+
+    function loadNumberLogs() {
+      const body = document.getElementById('numbers-table-body');
+      const q = query(ref(db, 'numberLogs'), limitToLast(100));
+      onValue(q, (snap) => {
+        body.innerHTML = '';
+        if (!snap.exists()) {
+          body.innerHTML = '<tr><td colspan="5">No number usage yet</td></tr>';
+          return;
+        }
+        const rows = [];
+        snap.forEach(c => rows.push(c.val()));
+        rows.reverse();
+        rows.forEach(n => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${esc(n.email || n.uid || '—')}</td>
+            <td>${esc(n.number || '')}</td>
+            <td>${esc(n.service || '')}</td>
+            <td>${esc(n.country || '')}</td>
+            <td>${n.ts ? new Date(n.ts).toLocaleString() : '—'}</td>
+          `;
+          body.appendChild(tr);
+        });
+      });
+    }
+
+    function loadStats() {
+      get(ref(db, 'users')).then(s => {
+        document.getElementById('stat-total-users').textContent = s.exists() ? Object.keys(s.val()).length : 0;
+      });
+      get(ref(db, 'visitors')).then(s => {
+        document.getElementById('stat-total-visitors').textContent = s.exists() ? Object.keys(s.val()).length : 0;
+      });
+      get(ref(db, 'numberLogs')).then(s => {
+        document.getElementById('stat-total-numbers').textContent = s.exists() ? Object.keys(s.val()).length : 0;
+      });
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>
