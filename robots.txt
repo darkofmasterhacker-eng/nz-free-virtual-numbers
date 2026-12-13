@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /blog.html
+Allow: /about.html
+Disallow: /admin/
+Disallow: /nz-secure-admin-x7k9p2
+Disallow: /api/
+Disallow: /login.html
+Disallow: /profile.html
+
+Sitemap: https://nz-virtual-numbers.vercel.app/sitemap.xml
