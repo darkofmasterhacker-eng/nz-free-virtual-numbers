@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Register | NZ Virtual Numbers</title>
+  <meta name="description" content="Login or create your NZ Virtual Numbers account to track your numbers and OTP history." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="stylesheet" href="/public/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>" />
+</head>
+<body data-page="auth">
+  <div id="gate-screen" class="gate-screen" style="display:none;">
+    <div class="gate-box">
+      <div class="gate-lock">🔒</div>
+      <h1>Tool Locked</h1>
+      <p class="subtitle">Follow my WhatsApp channels to unlock this Tool</p>
+      <div class="channel-list">
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 1</a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbCThCbLikgHTAQX9k2n" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 2</a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VaUjhPYIt5rvVy9fpg3R" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 3</a>
+      </div>
+      <button type="button" id="verify-unlock-btn" class="verify-btn">✓ Verify & Unlock Tool</button>
+    </div>
+  </div>
+
+  <div id="app-root" style="display:none;">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a href="/" class="logo"><span>NZ Virtual Numbers</span><span class="badge">VIP</span></a>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+          <li><a href="/about.html">About</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2>Account</h2>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-target="login">Login</button>
+          <button type="button" class="auth-tab" data-target="register">Register</button>
+        </div>
+        <div id="auth-error" class="auth-error"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" required placeholder="you@email.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Login</button>
+        </form>
+
+        <form id="register-form" style="display:none;">
+          <div class="form-group">
+            <label for="reg-name">Name</label>
+            <input type="text" id="reg-name" placeholder="Your name" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" required placeholder="you@email.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" required placeholder="Min 6 characters" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Create Account</button>
+        </form>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-bottom">
+        © 2024–2026 NZ Virtual Numbers · Developer <span class="dev">Nawab Zada Hacker ☠️🦅</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="/public/js/app.js"></script>
+</body>
+</html>
