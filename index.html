@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NZ Virtual Numbers | Free Temporary Numbers & OTP Receiver Online</title>
+  <meta name="description" content="NZ Virtual Numbers - Get free temporary virtual phone numbers for WhatsApp, Telegram, Google, Facebook verification. Receive SMS OTP online instantly. Best virtual number service by Nawab Zada Hacker." />
+  <meta name="keywords" content="virtual numbers, temporary numbers, free otp, receive sms online, whatsapp number, telegram otp, temporary phone number, nz virtual numbers, ivasms, sms verification" />
+  <meta name="author" content="Nawab Zada Hacker" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="NZ Virtual Numbers | Free Temporary Numbers & OTP" />
+  <meta property="og:description" content="Get free temporary virtual phone numbers and receive SMS OTP online for WhatsApp, Telegram, Google and more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NZ Virtual Numbers" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="NZ Virtual Numbers | Free Temporary Numbers & OTP" />
+  <meta name="twitter:description" content="Free virtual numbers and live OTP receiver. WhatsApp, Telegram, Google verification numbers." />
+  <link rel="canonical" href="https://nz-virtual-numbers.vercel.app/" />
+  <link rel="stylesheet" href="/public/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "NZ Virtual Numbers",
+    "description": "Free temporary virtual phone numbers and SMS OTP receiver for online verification.",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Web",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Nawab Zada Hacker" }
+  }
+  </script>
+</head>
+<body data-page="home">
+  <!-- GATE / LOCK SCREEN -->
+  <div id="gate-screen" class="gate-screen" style="display:none;">
+    <div class="gate-box">
+      <div class="gate-lock">🔒</div>
+      <h1>Tool Locked</h1>
+      <p class="subtitle">Follow my WhatsApp channels to unlock this Tool</p>
+      <div class="channel-list">
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" rel="noopener">
+          <span class="wa-icon">📢</span> Follow Channel 1
+        </a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbCThCbLikgHTAQX9k2n" target="_blank" rel="noopener">
+          <span class="wa-icon">📢</span> Follow Channel 2
+        </a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VaUjhPYIt5rvVy9fpg3R" target="_blank" rel="noopener">
+          <span class="wa-icon">📢</span> Follow Channel 3
+        </a>
+      </div>
+      <button type="button" id="verify-unlock-btn" class="verify-btn">✓ Verify & Unlock Tool</button>
+      <p class="gate-note">After following all channels, click Verify to unlock NZ Virtual Numbers.</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-root" style="display:none;">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a href="/" class="logo">
+          <span>NZ Virtual Numbers</span>
+          <span class="badge">VIP</span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="/" class="active">Home</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/profile.html" id="nav-profile" style="display:none;">Profile</a></li>
+          <li class="nav-user">
+            <span id="nav-user-label" style="display:none;font-size:0.85rem;color:var(--text-muted);"></span>
+            <a href="/login.html" class="btn btn-primary btn-sm" id="nav-login">Login</a>
+            <a href="#" class="btn btn-outline btn-sm" id="nav-logout" style="display:none;">Logout</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Free <span>Virtual Numbers</span> & Live OTP</h1>
+      <p>Get temporary phone numbers for WhatsApp, Telegram, Google, Facebook and more. Receive SMS verification codes instantly — free & secure.</p>
+      <div class="hero-badges">
+        <div class="hero-badge"><strong>Live</strong> OTP Feed</div>
+        <div class="hero-badge"><strong>Multi</strong> Country</div>
+        <div class="hero-badge"><strong>Free</strong> to Use</div>
+        <div class="hero-badge">By <strong>Nawab Zada Hacker ☠️🦅</strong></div>
+      </div>
+    </section>
+
+    <div class="container">
+      <div class="panel-grid">
+        <!-- Left: Services + Numbers -->
+        <div class="card">
+          <div class="card-header">
+            <h2>📱 Get Number</h2>
+          </div>
+          <div class="form-group">
+            <label for="service-select">Filter by Service (OTP source)</label>
+            <select id="service-select">
+              <option value="all">All Services</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="country-select">Range / Country</label>
+            <select id="country-select">
+              <option value="">All Ranges</option>
+            </select>
+          </div>
+          <div class="card-header" style="margin-top:8px;">
+            <h2 style="font-size:0.95rem;">Available Numbers</h2>
+          </div>
+          <div id="number-list" class="number-list">
+            <div class="empty-state">
+              <div class="icon">👆</div>
+              <p>Numbers load from your IVASMS account — pick a range to filter</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live OTPs -->
+        <div class="card">
+          <div class="card-header">
+            <h2><span class="live-dot"></span> Live OTPs</h2>
+          </div>
+          <div id="otp-list" class="otp-list" style="margin-bottom:20px;">
+            <div class="empty-state">
+              <div class="icon">💬</div>
+              <p>Select a number to see its OTPs</p>
+            </div>
+          </div>
+          <div class="card-header">
+            <h2 style="font-size:0.95rem;"><span class="live-dot"></span> Global Live Feed</h2>
+          </div>
+          <div id="live-otp-list" class="otp-list">
+            <div class="empty-state">
+              <div class="icon">📡</div>
+              <p>Live OTPs loading...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEO content block -->
+      <section class="page-content" style="max-width:100%;margin-top:48px;">
+        <h2>Why Use NZ Virtual Numbers?</h2>
+        <p>NZ Virtual Numbers is a premium free virtual number and OTP receiving platform. Whether you need a temporary number for WhatsApp verification, Telegram, Google account creation, or any other SMS-based service — we provide instant numbers from multiple countries.</p>
+        <h2>How It Works</h2>
+        <ul>
+          <li>Select the service (WhatsApp, Telegram, Google, etc.)</li>
+          <li>Choose your preferred country</li>
+          <li>Copy a available virtual number</li>
+          <li>Use it on the service and wait for OTP — it appears live on this page</li>
+        </ul>
+        <h2>Supported Services</h2>
+        <p>WhatsApp, Telegram, Google, Facebook, Instagram, Twitter/X, TikTok, Amazon, Microsoft, Apple, Uber, Discord, Snapchat, LinkedIn, PayPal and many more.</p>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div>
+          <h4>NZ Virtual Numbers</h4>
+          <p style="color:var(--text-muted);font-size:0.85rem;">Free temporary virtual numbers & OTP receiver. Fast, secure, multi-country.</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="/">Home</a>
+          <a href="/blog.html">Blog</a>
+          <a href="/about.html">About Us</a>
+          <a href="/login.html">Login</a>
+        </div>
+        <div>
+          <h4>Resources</h4>
+          <a href="/blog.html">How to use virtual numbers</a>
+          <a href="/blog.html">WhatsApp temporary number guide</a>
+          <a href="/about.html">Privacy & Terms</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2024–2026 NZ Virtual Numbers · Developer <span class="dev">Nawab Zada Hacker ☠️🦅</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="/public/js/app.js"></script>
+</body>
+</html>
