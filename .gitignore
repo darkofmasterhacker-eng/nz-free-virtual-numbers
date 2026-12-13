@@ -1,0 +1,11 @@
+.vercel
+.env
+.env.local
+.env*.local
+node_modules
+.DS_Store
+*.log
+dist
+.firebase
+firebase-debug.log
+ui-debug.log
