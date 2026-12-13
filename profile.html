@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | NZ Virtual Numbers</title>
+  <meta name="description" content="Your NZ Virtual Numbers profile — numbers used and OTP history." />
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="/public/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>" />
+</head>
+<body data-page="profile">
+  <div id="gate-screen" class="gate-screen" style="display:none;">
+    <div class="gate-box">
+      <div class="gate-lock">🔒</div>
+      <h1>Tool Locked</h1>
+      <p class="subtitle">Follow my WhatsApp channels to unlock this Tool</p>
+      <div class="channel-list">
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbB47ttDDmFNztpnZf2m" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 1</a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VbCThCbLikgHTAQX9k2n" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 2</a>
+        <a class="channel-btn" href="https://whatsapp.com/channel/0029VaUjhPYIt5rvVy9fpg3R" target="_blank" rel="noopener"><span class="wa-icon">📢</span> Follow Channel 3</a>
+      </div>
+      <button type="button" id="verify-unlock-btn" class="verify-btn">✓ Verify & Unlock Tool</button>
+    </div>
+  </div>
+
+  <div id="app-root" style="display:none;">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <a href="/" class="logo"><span>NZ Virtual Numbers</span><span class="badge">VIP</span></a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/blog.html">Blog</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/profile.html" class="active" id="nav-profile">Profile</a></li>
+          <li class="nav-user">
+            <span id="nav-user-label" style="font-size:0.85rem;color:var(--text-muted);"></span>
+            <a href="#" class="btn btn-outline btn-sm" id="nav-logout">Logout</a>
+            <a href="/login.html" class="btn btn-primary btn-sm" id="nav-login" style="display:none;">Login</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="container" style="padding-top:32px;">
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <h2>👤 <span id="profile-name">User</span></h2>
+        </div>
+        <p style="color:var(--text-muted);margin-bottom:16px;" id="profile-email"></p>
+        <div class="profile-stats">
+          <div class="stat-card">
+            <div class="val" id="stat-numbers">0</div>
+            <div class="lbl">Numbers Used</div>
+          </div>
+          <div class="stat-card">
+            <div class="val" id="stat-otps">0</div>
+            <div class="lbl">OTPs Received</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <h2>📋 Number History</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>Service</th>
+                <th>Country</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>🔑 OTP History</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Number</th>
+                <th>OTP</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="otp-history-body">
+              <tr><td colspan="3" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-bottom">
+        © 2024–2026 NZ Virtual Numbers · Developer <span class="dev">Nawab Zada Hacker ☠️🦅</span>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="/public/js/app.js"></script>
+</body>
+</html>
