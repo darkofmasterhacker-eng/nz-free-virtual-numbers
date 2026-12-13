@@ -11,8 +11,8 @@
     { "src": "*.txt", "use": "@vercel/static" }
   ],
   "routes": [
-    { "handle": "filesystem" },
     { "src": "^/api/(.*)$", "dest": "/api/$1" },
+    { "handle": "filesystem" },
     { "src": "^/nz-admin67253648/?$", "dest": "/nz-admin67253648/admin.html" },
     { "src": "^/nz-admin67253648/(.*)$", "dest": "/nz-admin67253648/$1" },
     { "src": "^/nz-secure-admin-x7k9p2/?$", "dest": "/nz-admin67253648/admin.html" },
