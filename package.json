@@ -1,0 +1,11 @@
+{
+  "name": "nz-virtual-numbers",
+  "version": "1.0.0",
+  "description": "NZ Virtual Numbers - Premium Virtual Number & OTP Service by Nawab Zada Hacker",
+  "scripts": {
+    "build": "echo 'static site ready'"
+  },
+  "keywords": ["virtual numbers", "otp", "sms", "temporary numbers", "nz virtual numbers"],
+  "author": "Nawab Zada Hacker",
+  "license": "UNLICENSED"
+}
